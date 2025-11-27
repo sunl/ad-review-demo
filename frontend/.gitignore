@@ -1,0 +1,66 @@
+.env
+.env.development
+.env.local
+.env.production
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Temporary files
+*.tmp
+*.temp
+debug-*.html
+test-*.html
+
+# Archive files
+*.zip
+*.tar.gz
+*.rar
+
+# Development files
+dev-server.js
+
+# Kubernetes configurations (if not needed)
+k8s/
+
+# Docker files (if not using containerization)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Monitoring configurations (if not using Prometheus/Grafana)
+monitoring/
+
+# Logging configurations (if not using centralized logging)
+logging/
+
+# Process managers (if not using PM2)
+ecosystem.config.js
+
+# System service files (if managed by deployment scripts)
+*.service

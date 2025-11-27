@@ -1,0 +1,928 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "广告审核后端系统",
+    "description": "基于 FastAPI 的用户管理和广告审核服务",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "认证"
+        ],
+        "summary": "用户注册",
+        "description": "创建新用户账户",
+        "operationId": "register_user_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRegistration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "认证"
+        ],
+        "summary": "用户登录",
+        "description": "用户身份验证并获取访问令牌",
+        "operationId": "login_user_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "认证"
+        ],
+        "summary": "刷新令牌",
+        "description": "使用刷新令牌获取新的访问令牌",
+        "operationId": "refresh_token_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "认证"
+        ],
+        "summary": "用户退出",
+        "description": "撤销用户的访问令牌和刷新令牌",
+        "operationId": "logout_user_api_v1_auth_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/profile": {
+      "get": {
+        "tags": [
+          "认证"
+        ],
+        "summary": "获取用户资料",
+        "description": "获取当前认证用户的资料信息",
+        "operationId": "get_user_profile_api_v1_auth_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ads/review": {
+      "post": {
+        "tags": [
+          "广告审核"
+        ],
+        "summary": "广告审核",
+        "description": "提交广告内容进行审核，需要用户认证",
+        "operationId": "review_ad_api_v1_ads_review_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/s3/upload-token": {
+      "post": {
+        "tags": [
+          "S3 文件上传"
+        ],
+        "summary": "获取 S3 上传临时凭证",
+        "description": "生成用于前端直接上传文件到 S3 的临时凭证，需要用户认证。\n\n**功能特性：**\n- 支持 S3 传输加速终端节点，提升全球用户上传速度\n- 自动为每个用户生成独立的对象前缀路径\n- 临时凭证有效期可配置（15分钟-12小时）\n- 如果配置了 S3_ACCELERATE_ENDPOINT，将优先使用加速终端节点\n\n**上传 URL 格式：**\n- 加速终端节点：`https://{bucket}.s3-accelerate.amazonaws.com`\n- 标准终端节点：`https://{bucket}.s3.{region}.amazonaws.com`",
+        "operationId": "get_upload_token_api_v1_s3_upload_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/S3UploadTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/S3UploadTokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/s3/upload-policy": {
+      "get": {
+        "tags": [
+          "S3 文件上传"
+        ],
+        "summary": "获取上传策略",
+        "description": "获取文件上传的策略信息，包括允许的文件类型和大小限制",
+        "operationId": "get_upload_policy_api_v1_s3_upload_policy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/S3UploadPolicy"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Root",
+        "description": "根路径端点",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "健康检查端点\n提供系统健康状态信息",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "Status Check",
+        "description": "详细状态检查端点\n提供更详细的系统状态信息",
+        "operationId": "status_check_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "summary": "Metrics",
+        "description": "基础指标端点\n提供系统运行指标",
+        "operationId": "metrics_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/protected": {
+      "get": {
+        "summary": "Protected Endpoint",
+        "description": "受保护的端点示例",
+        "operationId": "protected_endpoint_protected_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdContent": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "title": "Image",
+            "description": "广告图片S3路径或URL"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Category",
+            "description": "广告类别"
+          },
+          "strictness": {
+            "$ref": "#/components/schemas/StrictnessLevel",
+            "description": "审核严格程度",
+            "default": "medium"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image",
+          "category"
+        ],
+        "title": "AdContent",
+        "description": "广告内容模型 - 基于AWS Bedrock Agent输入格式",
+        "example": {
+          "category": "电饭煲",
+          "image": "s3://your-bucket-name/ad-images/1.jpeg",
+          "strictness": "medium"
+        }
+      },
+      "AdReviewRequest": {
+        "properties": {
+          "ad_content": {
+            "$ref": "#/components/schemas/AdContent",
+            "description": "广告内容"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ad_content"
+        ],
+        "title": "AdReviewRequest",
+        "description": "广告审核请求模型",
+        "example": {
+          "ad_content": {
+            "description": "这是一个高质量的产品推广广告，符合平台规范要求。",
+            "image_url": "https://example.com/ad-image.jpg",
+            "target_url": "https://example.com/product",
+            "title": "优质产品推广"
+          }
+        }
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "RefreshTokenRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token",
+            "description": "刷新令牌"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username",
+            "description": "用户名（如果需要 SECRET_HASH）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshTokenRequest",
+        "description": "刷新令牌请求模型",
+        "example": {
+          "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "username": "testuser"
+        }
+      },
+      "ReviewResult": {
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "title": "Review Id",
+            "description": "审核ID"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReviewStatus",
+            "description": "审核状态"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "审核理由"
+          },
+          "confidence_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Score",
+            "description": "置信度分数"
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reviewed At",
+            "description": "审核时间"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "提交用户ID"
+          }
+        },
+        "type": "object",
+        "required": [
+          "review_id",
+          "status",
+          "reviewed_at",
+          "user_id"
+        ],
+        "title": "ReviewResult",
+        "description": "审核结果模型",
+        "example": {
+          "confidence_score": 0.95,
+          "reason": "广告内容符合平台规范",
+          "review_id": "review_12345678",
+          "reviewed_at": "2024-01-01T12:00:00Z",
+          "status": "APPROVED",
+          "user_id": "user_12345678"
+        }
+      },
+      "ReviewStatus": {
+        "type": "string",
+        "enum": [
+          "APPROVED",
+          "REJECTED",
+          "PENDING"
+        ],
+        "title": "ReviewStatus",
+        "description": "审核状态枚举"
+      },
+      "StrictnessLevel": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "StrictnessLevel",
+        "description": "审核严格程度枚举"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token",
+            "description": "访问令牌"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token",
+            "description": "刷新令牌"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "description": "令牌类型",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In",
+            "description": "过期时间（秒）"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in"
+        ],
+        "title": "TokenResponse",
+        "description": "令牌响应模型",
+        "example": {
+          "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "expires_in": 3600,
+          "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "token_type": "bearer"
+        }
+      },
+      "UserLogin": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username",
+            "description": "用户名"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "密码"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "UserLogin",
+        "description": "用户登录模型",
+        "example": {
+          "password": "TestPass123",
+          "username": "testuser"
+        }
+      },
+      "UserRegistration": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 3,
+            "title": "Username",
+            "description": "用户名"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "description": "邮箱地址"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Password",
+            "description": "密码"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "email",
+          "password"
+        ],
+        "title": "UserRegistration",
+        "description": "用户注册模型",
+        "example": {
+          "email": "test@example.com",
+          "password": "TestPass123",
+          "username": "testuser"
+        }
+      },
+      "UserResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "用户ID"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username",
+            "description": "用户名"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "邮箱地址"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "用户状态"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "创建时间"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "username",
+          "email",
+          "status"
+        ],
+        "title": "UserResponse",
+        "description": "用户响应模型",
+        "example": {
+          "created_at": "2024-01-01T00:00:00Z",
+          "email": "test@example.com",
+          "status": "CONFIRMED",
+          "user_id": "12345678-1234-1234-1234-123456789012",
+          "username": "testuser"
+        }
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "S3UploadTokenRequest": {
+        "properties": {
+          "bucket_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bucket Name",
+            "description": "S3 存储桶名称，如果不提供则使用默认存储桶。注意：如果配置了加速终端节点，该存储桶必须启用传输加速功能"
+          },
+          "object_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Prefix",
+            "description": "对象前缀路径，如果不提供则使用配置的默认值。系统会自动在此前缀后添加用户ID作为子目录",
+            "default": null
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 43200,
+                "minimum": 900
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds",
+            "description": "临时凭证有效期（秒），范围：900-43200（15分钟-12小时），默认1小时",
+            "default": 3600
+          }
+        },
+        "type": "object",
+        "title": "S3UploadTokenRequest",
+        "description": "S3 上传令牌请求模型。\n\n**使用说明：**\n1. 如果系统配置了 S3_ACCELERATE_ENDPOINT，返回的 upload_url 将使用传输加速终端节点\n2. 对象前缀会自动添加用户ID，确保文件隔离\n3. 临时凭证支持标准的 S3 API 操作\n\n**传输加速优势：**\n- 全球用户上传速度提升 50-500%\n- 自动选择最优网络路径\n- 特别适合跨地区文件上传",
+        "example": {
+          "bucket_name": "your-bucket-name",
+          "object_prefix": "ad-images/",
+          "duration_seconds": 3600
+        }
+      },
+      "S3Credentials": {
+        "properties": {
+          "access_key_id": {
+            "type": "string",
+            "title": "Access Key Id",
+            "description": "临时访问密钥 ID"
+          },
+          "secret_access_key": {
+            "type": "string",
+            "title": "Secret Access Key",
+            "description": "临时秘密访问密钥"
+          },
+          "session_token": {
+            "type": "string",
+            "title": "Session Token",
+            "description": "会话令牌"
+          },
+          "expiration": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expiration",
+            "description": "凭证过期时间"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_key_id",
+          "secret_access_key",
+          "session_token",
+          "expiration"
+        ],
+        "title": "S3Credentials",
+        "example": {
+          "access_key_id": "ASIAIOSFODNN7EXAMPLE",
+          "secret_access_key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "session_token": "IQoJb3JpZ2luX2VjEPT//////////wEaCXVzLWVhc3QtMSJHMEUCIQD...",
+          "expiration": "2024-01-01T13:00:00Z"
+        }
+      },
+      "S3UploadTokenResponse": {
+        "properties": {
+          "credentials": {
+            "$ref": "#/components/schemas/S3Credentials",
+            "description": "临时凭证信息"
+          },
+          "bucket_name": {
+            "type": "string",
+            "title": "Bucket Name",
+            "description": "S3 存储桶名称"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region",
+            "description": "AWS 区域"
+          },
+          "object_prefix": {
+            "type": "string",
+            "title": "Object Prefix",
+            "description": "允许上传的对象前缀"
+          },
+          "upload_url": {
+            "type": "string",
+            "title": "Upload Url",
+            "description": "S3 上传基础 URL。如果配置了加速终端节点，将使用 S3 传输加速 URL 格式；否则使用标准 S3 终端节点"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At",
+            "description": "凭证过期时间"
+          }
+        },
+        "type": "object",
+        "required": [
+          "credentials",
+          "bucket_name",
+          "region",
+          "object_prefix",
+          "upload_url",
+          "expires_at"
+        ],
+        "title": "S3UploadTokenResponse",
+        "description": "S3 上传令牌响应模型。\n\n**响应说明：**\n- `upload_url`: 如果配置了加速终端节点，格式为 `https://{bucket}.s3-accelerate.amazonaws.com`\n- `object_prefix`: 已包含用户ID的完整前缀路径\n- `credentials`: 临时凭证，可直接用于 AWS SDK 或 REST API\n\n**前端使用示例：**\n```javascript\n// 使用返回的凭证配置 AWS SDK\nconst s3 = new AWS.S3({\n  accessKeyId: response.credentials.access_key_id,\n  secretAccessKey: response.credentials.secret_access_key,\n  sessionToken: response.credentials.session_token,\n  region: response.region\n});\n```",
+        "example": {
+          "credentials": {
+            "access_key_id": "ASIAIOSFODNN7EXAMPLE",
+            "secret_access_key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "session_token": "IQoJb3JpZ2luX2VjEPT//////////wEaCXVzLWVhc3QtMSJHMEUCIQD...",
+            "expiration": "2024-01-01T13:00:00Z"
+          },
+          "bucket_name": "your-bucket-name",
+          "region": "us-east-1",
+          "object_prefix": "ad-images/user123/",
+          "upload_url": "https://your-bucket-name.s3-accelerate.amazonaws.com",
+          "expires_at": "2024-01-01T13:00:00Z"
+        }
+      },
+      "S3UploadPolicy": {
+        "properties": {
+          "allowed_file_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed File Types",
+            "description": "允许的文件类型",
+            "default": ["image/jpeg", "image/png", "image/gif", "image/webp"]
+          },
+          "max_file_size": {
+            "type": "integer",
+            "title": "Max File Size",
+            "description": "最大文件大小（字节）",
+            "default": 10485760
+          },
+          "allowed_extensions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Extensions",
+            "description": "允许的文件扩展名",
+            "default": [".jpg", ".jpeg", ".png", ".gif", ".webp"]
+          }
+        },
+        "type": "object",
+        "title": "S3UploadPolicy",
+        "example": {
+          "allowed_file_types": ["image/jpeg", "image/png", "image/gif"],
+          "max_file_size": 10485760,
+          "allowed_extensions": [".jpg", ".jpeg", ".png", ".gif"]
+        }
+      }
+    }
+  }
+}

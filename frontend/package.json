@@ -1,0 +1,69 @@
+{
+  "name": "ad-review-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A modern React-based frontend application for AI-powered advertisement content review system",
+  "keywords": [
+    "react",
+    "typescript",
+    "vite",
+    "aws",
+    "s3",
+    "ad-review",
+    "frontend"
+  ],
+  "author": "Ad Review Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/ad-review-frontend.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/ad-review-frontend/issues"
+  },
+  "homepage": "https://github.com/your-org/ad-review-frontend#readme",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:prod": "NODE_ENV=production tsc -b && vite build --mode production",
+    "build:analyze": "npm run build && node scripts/build-analyze.js",
+    "build:profile": "tsc -b && vite build --mode production --profile",
+    "build:stats": "npm run build && npx vite-bundle-analyzer dist/stats.html",
+    "build:size": "npm run build && npx bundlesize",
+    "perf:test": "npm run build && npm run preview & sleep 5 && npx lighthouse http://localhost:4173 --output=html --output-path=./lighthouse-report.html",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "preview": "vite preview",
+    "deploy:staging": "./scripts/deploy.sh latest staging",
+    "deploy:prod": "./scripts/deploy.sh latest production",
+    "smoke:test": "./scripts/smoke-tests.sh"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.876.0",
+    "@aws-sdk/s3-request-presigner": "^3.873.0",
+    "antd": "^5.27.1",
+    "axios": "^1.11.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-router-dom": "^7.8.1",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.33.0",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.11",
+    "@types/react-dom": "^19.1.8",
+    "@vitejs/plugin-react": "4.3.1",
+    "eslint": "^9.33.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.3.0",
+    "prettier": "^3.6.2",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.39.1",
+    "vite": "4.5.3"
+  }
+}
